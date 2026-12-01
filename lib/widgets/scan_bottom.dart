@@ -18,7 +18,7 @@ class ScanButton extends StatelessWidget {
         print('Botó polsat!');
 
          //String barcodeScanRes = "https://paucasesnovescifp.cat/";
-          String barcodeScanRes = "geo:39.6667135,2.7227483";
+          String barcodeScanRes = "geo:39.6296192,2.7262976";
         final scanListProvider = Provider.of<ScanListProvider>(context,listen: false);
 
         scanListProvider.nouScan(barcodeScanRes);
