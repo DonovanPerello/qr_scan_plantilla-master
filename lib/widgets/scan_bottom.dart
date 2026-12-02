@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_scan/models/scan_model.dart';
 import 'package:qr_scan/providers/scan_list_provider.dart';
@@ -14,17 +15,31 @@ class ScanButton extends StatelessWidget {
       child: const Icon(
         Icons.filter_center_focus,
       ),
-      onPressed: () {
-        print('Botó polsat!');
+      onPressed: () async {
+        bool fet = false;
+  final String? barcodeScanRes = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (ctx) => Scaffold(
+        body: MobileScanner(
+          onDetect: (capture) {
+            if (fet || capture.barcodes.isEmpty) return;
+            final code = capture.barcodes.first.rawValue;
+            if (code != null) {
+              fet = true;
+              Navigator.pop(ctx, code);
+            }
+          },
+        ),
+      ),
+    ),
+  );
 
-         //String barcodeScanRes = "https://paucasesnovescifp.cat/";
-          String barcodeScanRes = "geo:39.6296192,2.7262976";
-        final scanListProvider = Provider.of<ScanListProvider>(context,listen: false);
+  if (barcodeScanRes == null) return;
 
-        scanListProvider.nouScan(barcodeScanRes);
-        ScanModel scan = ScanModel(valor: barcodeScanRes);
-        launchURL(context, scan);
-
+  final scanListProvider = Provider.of<ScanListProvider>(context, listen: false);
+  final nouScan = await scanListProvider.nouScan(barcodeScanRes);
+  launchURL(context, nouScan);
       },
     );
   }
